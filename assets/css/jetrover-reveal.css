@@ -1,0 +1,71 @@
+/* Anchors the JetRover overlay to the nav logo's corner so it can grow out
+   over the navbar during the intro, then shrink back into the plain avatar
+   slot. */
+.logo-container {
+  position: relative;
+}
+
+.jetrover-viewport {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 50px;
+  height: 88px;
+  overflow: hidden;
+  /* Equivalent to 50% on a 50x88 box, but in px: a percentage radius and
+     the "playing" state's px radius don't interpolate cleanly together
+     while width/height are also transitioning, which briefly let a
+     corner of the plain avatar peek through. */
+  border-radius: 25px / 44px;
+  z-index: 2000;
+  pointer-events: none;
+  transition: width 0.45s ease, height 0.45s ease, border-radius 0.45s ease,
+    opacity 0.4s ease;
+}
+
+.jetrover-viewport.jetrover-playing {
+  width: 340px;
+  height: 310px;
+  /* Kept generously rounded (not a near-square corner) so the grown scene
+     still reads as an oval window, matching the resting avatar's shape
+     instead of jumping to a boxy rectangle; the card's own drawn corner
+     radius (jetrover-reveal.js) is kept in sync with this value. */
+  border-radius: 32px;
+}
+
+.jetrover-viewport.jetrover-done {
+  opacity: 0;
+}
+
+.jetrover-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  width: 340px;
+  height: 310px;
+}
+
+/* On smaller screens the arm+operator half of the scene is laid out more
+   compactly in jetrover-reveal.js (shorter arm, closer/smaller operator) —
+   the card itself is never rescaled, only the window around it narrows to
+   match that smaller logical width. Keep these dimensions equal to the
+   compact LOGICAL_W/LOGICAL_H constants there. */
+@media (max-width: 768px) {
+  .jetrover-viewport.jetrover-playing {
+    width: 232px;
+    height: 212px;
+  }
+  .jetrover-canvas {
+    width: 232px;
+    height: 212px;
+  }
+}
+
+/* Crossfades with the canvas overlay: hidden the instant the overlay takes
+   over (so its transparent background never reveals this static photo
+   through the animated, smaller card) and faded back in once the overlay
+   is done. */
+.logo-container .logo img {
+  transition: opacity 0.4s ease;
+}

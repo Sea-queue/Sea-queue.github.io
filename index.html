@@ -19,6 +19,7 @@
     <link href="assets/css/material-dashboard.css?v=1.10.0" rel="stylesheet" />
     <link href="assets/css/demo-documentation.css?v=1.10.0" rel="stylesheet" />
     <link href="assets/css/responsive.css?v=6" rel="stylesheet" />
+    <link href="assets/css/jetrover-reveal.css?v=1" rel="stylesheet" />
     <style media="screen">
       .page-header {
         height: 100vh;
@@ -41,6 +42,16 @@
           <div class="logo-container">
             <div class="logo">
               <img src="assets/img/seaqueue.png" alt="Seaqueue Headshot" />
+            </div>
+            <div class="jetrover-viewport" id="jetrover-viewport">
+              <canvas
+                id="jetrover-canvas"
+                class="jetrover-canvas"
+                width="340"
+                height="310"
+                role="img"
+                aria-label="A small cartoon operator wearing a Samsung Galaxy XR headset teleoperates a JetRover robot arm using hand tracking: the arm picks up a card showing the blank back of Seaqueue's photo by its bottom edge, flips it over, and sets it down to reveal the photo's front."
+              ></canvas>
             </div>
             <div class="brand">程 前 Seaqueue</div>
           </div>
@@ -129,5 +140,6 @@
         </div>
       </div>
     </footer>
+    <script src="assets/js/jetrover-reveal.js?v=1"></script>
   </body>
 </html>

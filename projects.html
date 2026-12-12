@@ -182,9 +182,14 @@
         flex: 1 1 0;
       }
       @media (max-width: 767px) {
-        .project-card .card-image-row a {
+        .project-card .card-image-row a,
+        .project-card .card-image-row a.img-large,
+        .project-card .card-image-row a.img-small {
           flex: 1 1 100%;
           min-width: 0;
+        }
+        .projects-section h1 {
+          font-size: 2em;
         }
       }
     </style>
@@ -239,7 +244,6 @@
               <a
                 class="img-large"
                 href="assets/img/haptic_teleoperation.png"
-                target="_blank"
               >
                 <img
                   src="assets/img/haptic_teleoperation.png"
@@ -249,7 +253,6 @@
               <a
                 class="img-small"
                 href="assets/img/teleoperation_setup.png"
-                target="_blank"
               >
                 <img
                   src="assets/img/teleoperation_setup.png"
@@ -284,13 +287,13 @@
         <div class="col-md-12">
           <div class="card project-card">
             <div class="card-image card-image-row">
-              <a href="assets/img/fish_detection_1.png" target="_blank">
+              <a href="assets/img/fish_detection_1.png">
                 <img
                   src="assets/img/fish_detection_1.png"
                   alt="YOLO11 herring detection and tracking frame"
                 />
               </a>
-              <a href="assets/img/fish_detection_2.png" target="_blank">
+              <a href="assets/img/fish_detection_2.png">
                 <img
                   src="assets/img/fish_detection_2.png"
                   alt="YOLO11 non-herring detection and tracking frame"
@@ -323,13 +326,13 @@
         <div class="col-md-12">
           <div class="card project-card">
             <div class="card-image card-image-row">
-              <a href="assets/img/shadow_removal_1.png" target="_blank">
+              <a href="assets/img/shadow_removal_1.png">
                 <img
                   src="assets/img/shadow_removal_1.png"
                   alt="Predicted vs. ground-truth ISD map and log chromaticity, shah_haard_041"
                 />
               </a>
-              <a href="assets/img/shadow_removal_2.png" target="_blank">
+              <a href="assets/img/shadow_removal_2.png">
                 <img
                   src="assets/img/shadow_removal_2.png"
                   alt="Predicted vs. ground-truth ISD map and log chromaticity, manushi_manushi_012"
