@@ -139,6 +139,7 @@
         display: flex;
         flex-direction: column;
         margin-bottom: 50px;
+        overflow: hidden;
       }
       .project-card .card-content {
         flex: 1;
@@ -241,11 +242,14 @@
           padding-top: 12px;
         }
       }
+      .project-card .card-content.title-only {
+        padding-bottom: 0;
+      }
       .project-card .multi-image-grid {
         display: grid;
         grid-template-columns: repeat(3, 1fr);
         gap: 12px;
-        padding: 24px;
+        padding: 4px 24px 32px;
         box-sizing: border-box;
       }
       .project-card .multi-image-grid img {
@@ -258,7 +262,7 @@
       @media (max-width: 767px) {
         .project-card .multi-image-grid {
           gap: 8px;
-          padding: 16px 16px 0;
+          padding: 2px 16px 20px;
         }
       }
     </style>
@@ -494,7 +498,7 @@
 
         <div class="col-md-12">
           <div class="card project-card">
-            <div class="card-content">
+            <div class="card-content title-only">
               <h4 class="card-title">I fix and make things</h4>
             </div>
             <div class="multi-image-grid">
