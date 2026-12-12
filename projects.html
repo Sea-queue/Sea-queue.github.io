@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+    <title>Projects - Seaqueue Cheng</title>
+    <meta
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0"
+      name="viewport"
+    />
+    <link
+      rel="stylesheet"
+      type="text/css"
+      href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:400,700|Material+Icons"
+    />
+    <link
+      rel="stylesheet"
+      href="https://maxcdn.bootstrapcdn.com/font-awesome/latest/css/font-awesome.min.css"
+    />
+    <!-- CSS Files -->
+    <link href="assets/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="assets/css/material-dashboard.css?v=1.10.0" rel="stylesheet" />
+    <link href="assets/css/demo-documentation.css?v=1.10.0" rel="stylesheet" />
+    <style media="screen">
+      body {
+        background-color: #eeeeee;
+      }
+      .projects-section {
+        padding-top: 120px;
+        padding-bottom: 80px;
+      }
+      .projects-section h1 {
+        margin-bottom: 40px;
+      }
+      .project-card {
+        display: flex;
+        flex-direction: column;
+        margin-bottom: 50px;
+      }
+      .project-card .card-content {
+        flex: 1;
+      }
+      .project-card .card-image {
+        text-align: center;
+        padding: 24px;
+        margin: 0;
+        box-sizing: border-box;
+        overflow: visible;
+      }
+      .project-card .card-image img {
+        max-width: 100%;
+        width: auto;
+        max-height: 70vh;
+      }
+      .project-card .card-image-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 16px;
+      }
+      .project-card .card-image-row a {
+        display: block;
+        flex: 1 1 0;
+        min-width: 260px;
+      }
+      .project-card .card-image-row img {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      .project-card .card-image-row a.img-large {
+        flex: 1.8 1 0;
+      }
+      .project-card .card-image-row a.img-small {
+        flex: 1 1 0;
+      }
+      @media (max-width: 767px) {
+        .project-card .card-image-row a {
+          flex: 1 1 100%;
+          min-width: 0;
+        }
+      }
+    </style>
+  </head>
+
+  <body class="components-page">
+    <nav
+      class="navbar navbar-transparent navbar-fixed-top navbar-color-on-scroll"
+    >
+      <div class="container">
+        <div class="navbar-header">
+          <a class="navbar-toggle" href="index.html"> HOME </a>
+          <div class="logo-container">
+            <div class="logo">
+              <img src="assets/img/seaqueue.png" alt="Seaqueue Headshot" />
+            </div>
+            <div class="brand">程 前 Seaqueue</div>
+          </div>
+        </div>
+        <div class="collapse navbar-collapse">
+          <ul class="nav navbar-nav navbar-right">
+            <li>
+              <a href="index.html" style="color: black; font-size: larger">
+                Home
+              </a>
+            </li>
+            <li>
+              <a
+                href="Seaqueue_Resume.pdf"
+                target="_blank"
+                style="color: black; font-size: larger"
+              >
+                Resume
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <div class="container projects-section">
+      <h1 class="text-center">Recent Projects</h1>
+      <div class="row">
+        <div class="col-md-12">
+          <div class="card project-card">
+            <div class="card-image card-image-row">
+              <a
+                class="img-large"
+                href="assets/img/haptic_teleoperation.png"
+                target="_blank"
+              >
+                <img
+                  src="assets/img/haptic_teleoperation.png"
+                  alt="Haptic teleoperation system diagram"
+                />
+              </a>
+              <a
+                class="img-small"
+                href="assets/img/teleoperation_setup.png"
+                target="_blank"
+              >
+                <img
+                  src="assets/img/teleoperation_setup.png"
+                  alt="Operator in a VR headset controlling a robot arm during a teleoperation data-collection session"
+                />
+              </a>
+            </div>
+            <div class="card-content">
+              <h4 class="card-title">Haptic Teleoperation</h4>
+              <p class="category">Human-Robot Interaction Research</p>
+              <p>
+                A human-robot teleoperation system using a digital twin and
+                point-cloud reconstruction, studying resilience to network
+                conditions such as round-trip latency, bandwidth fluctuation,
+                and missing or out-of-order packets.
+              </p>
+            </div>
+            <div class="card-footer">
+              <a
+                class="btn btn-success btn-sm"
+                href="https://github.com/SINRG-Lab/Teleoperation-literature"
+                target="_blank"
+              >
+                View GitHub Repo
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-12">
+          <div class="card project-card">
+            <div class="card-image card-image-row">
+              <a href="assets/img/fish_detection_1.png" target="_blank">
+                <img
+                  src="assets/img/fish_detection_1.png"
+                  alt="YOLO11 herring detection and tracking frame"
+                />
+              </a>
+              <a href="assets/img/fish_detection_2.png" target="_blank">
+                <img
+                  src="assets/img/fish_detection_2.png"
+                  alt="YOLO11 non-herring detection and tracking frame"
+                />
+              </a>
+            </div>
+            <div class="card-content">
+              <h4 class="card-title">Fish Detection and Counting</h4>
+              <p class="category">Computer Vision</p>
+              <p>
+                Automated real-time video monitoring of river herring using a
+                YOLO11 object detection model, BoT-SORT tracking, and a
+                custom counting algorithm, backed by a curated 12,000-image
+                training dataset and a benchmarking framework for comparing
+                counting strategies.
+              </p>
+            </div>
+            <div class="card-footer">
+              <a
+                class="btn btn-success btn-sm"
+                href="https://github.com/Sea-queue/Fish-detection-and-counting"
+                target="_blank"
+              >
+                View GitHub Repo
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-12">
+          <div class="card project-card">
+            <div class="card-image card-image-row">
+              <a href="assets/img/shadow_removal_1.png" target="_blank">
+                <img
+                  src="assets/img/shadow_removal_1.png"
+                  alt="Predicted vs. ground-truth ISD map and log chromaticity, shah_haard_041"
+                />
+              </a>
+              <a href="assets/img/shadow_removal_2.png" target="_blank">
+                <img
+                  src="assets/img/shadow_removal_2.png"
+                  alt="Predicted vs. ground-truth ISD map and log chromaticity, manushi_manushi_012"
+                />
+              </a>
+            </div>
+            <div class="card-content">
+              <h4 class="card-title">Shadow Removal via ISD Map</h4>
+              <p class="category">Computer Vision</p>
+              <p>
+                Recovers true scene appearance by removing cast shadows while
+                preserving material color, using a MambaVision backbone with
+                a Feature Pyramid Network-style head to estimate the
+                Illumination Spectral Direction (ISD) map, with an end-to-end
+                pipeline covering annotation, training, and evaluation.
+              </p>
+            </div>
+            <div class="card-footer">
+              <a
+                class="btn btn-success btn-sm"
+                href="https://github.com/Sea-queue/shadow-removal-via-ISD-map"
+                target="_blank"
+              >
+                View GitHub Repo
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="footer footer-transparent">
+      <div class="container">
+        <div class="social-area pull-right">
+          <a
+            class="btn btn-just-icon btn-github btn-simple"
+            href="https://github.com/sea-queue"
+            target="_blank"
+          >
+            <i class="fa fa-github"></i>
+          </a>
+          <a
+            class="btn btn-just-icon btn-linkedin btn-simple"
+            href="https://www.linkedin.com/in/seaqueue-cheng-9a1ab3148/"
+            target="_blank"
+          >
+            <i class="fa fa-linkedin"></i>
+          </a>
+          <a
+            class="btn btn-just-icon btn-instagram btn-simple"
+            href="https://www.instagram.com/seaqueue_cheng/"
+            target="_blank"
+          >
+            <i class="fa fa-instagram"></i>
+          </a>
+        </div>
+        <div class="copyright">
+          &copy;
+          <script>
+            document.write(new Date().getFullYear());
+          </script>
+          Seaqueue Cheng, Everything Will Be Just Fine
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
