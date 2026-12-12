@@ -22,8 +22,101 @@
     <link href="assets/css/material-dashboard.css?v=1.10.0" rel="stylesheet" />
     <link href="assets/css/demo-documentation.css?v=1.10.0" rel="stylesheet" />
     <style media="screen">
+      html {
+        background: #03040a;
+      }
       body {
-        background-color: #eeeeee;
+        background: radial-gradient(
+          ellipse at 18% 15%,
+          #202a4a 0%,
+          #0b0e1c 45%,
+          #03040a 100%
+        );
+        position: relative;
+        isolation: isolate;
+      }
+      #space-canvas {
+        position: fixed;
+        inset: 0;
+        width: 100vw;
+        height: 100vh;
+        z-index: -3;
+        display: block;
+      }
+      .milky-way {
+        position: fixed;
+        inset: -10%;
+        z-index: -2;
+        pointer-events: none;
+        background: linear-gradient(
+          118deg,
+          transparent 30%,
+          rgba(190, 170, 255, 0.1) 46%,
+          rgba(255, 255, 255, 0.14) 50%,
+          rgba(170, 200, 255, 0.1) 54%,
+          transparent 70%
+        );
+        filter: blur(6px);
+        mix-blend-mode: screen;
+        animation: driftMilkyWay 90s ease-in-out infinite;
+      }
+      @keyframes driftMilkyWay {
+        0% {
+          transform: translate3d(0, 0, 0) rotate(0deg);
+        }
+        50% {
+          transform: translate3d(2%, -1%, 0) rotate(0.6deg);
+        }
+        100% {
+          transform: translate3d(0, 0, 0) rotate(0deg);
+        }
+      }
+      .earth {
+        position: fixed;
+        right: -70px;
+        bottom: -70px;
+        width: 220px;
+        height: 220px;
+        border-radius: 50%;
+        z-index: -1;
+        pointer-events: none;
+        background: radial-gradient(
+            circle at 35% 30%,
+            rgba(255, 255, 255, 0.5),
+            transparent 30%
+          ),
+          radial-gradient(circle at 65% 70%, #1b5e36 0%, transparent 35%),
+          radial-gradient(circle at 30% 70%, #2e7d46 0%, transparent 30%),
+          radial-gradient(circle at 60% 25%, #3f8f58 0%, transparent 25%),
+          linear-gradient(135deg, #0a3d62 0%, #1e6091 45%, #2a9fd6 100%);
+        background-size: 140% 140%, 100% 100%, 100% 100%, 100% 100%, 100% 100%;
+        box-shadow: 0 0 60px 10px rgba(80, 150, 255, 0.35),
+          inset -30px -20px 60px rgba(0, 0, 0, 0.6);
+        animation: spinEarth 60s linear infinite;
+      }
+      @keyframes spinEarth {
+        from {
+          background-position: 0% 0%, 0 0, 0 0, 0 0, 0 0;
+        }
+        to {
+          background-position: -200% 0%, 0 0, 0 0, 0 0, 0 0;
+        }
+      }
+      @media (max-width: 600px) {
+        .earth {
+          width: 140px;
+          height: 140px;
+          right: -40px;
+          bottom: -40px;
+        }
+      }
+      .navbar-transparent {
+        background: rgba(5, 8, 20, 0.55) !important;
+        backdrop-filter: blur(8px);
+      }
+      .navbar-transparent .brand,
+      .navbar-transparent .navbar-toggle {
+        color: #f1f4ff !important;
       }
       .projects-section {
         padding-top: 120px;
@@ -31,6 +124,11 @@
       }
       .projects-section h1 {
         margin-bottom: 40px;
+        color: #eef1ff;
+        text-shadow: 0 0 18px rgba(130, 170, 255, 0.55);
+      }
+      .footer-transparent .copyright {
+        color: #c7cce0;
       }
       .project-card {
         display: flex;
@@ -88,6 +186,9 @@
   </head>
 
   <body class="components-page">
+    <canvas id="space-canvas"></canvas>
+    <div class="milky-way"></div>
+    <div class="earth"></div>
     <nav
       class="navbar navbar-transparent navbar-fixed-top navbar-color-on-scroll"
     >
@@ -104,7 +205,10 @@
         <div class="collapse navbar-collapse">
           <ul class="nav navbar-nav navbar-right">
             <li>
-              <a href="index.html" style="color: black; font-size: larger">
+              <a
+                href="index.html"
+                style="color: #f1f4ff; font-size: larger"
+              >
                 Home
               </a>
             </li>
@@ -112,7 +216,7 @@
               <a
                 href="Seaqueue_Resume.pdf"
                 target="_blank"
-                style="color: black; font-size: larger"
+                style="color: #f1f4ff; font-size: larger"
               >
                 Resume
               </a>
@@ -287,5 +391,96 @@
         </div>
       </div>
     </footer>
+    <script>
+      (function () {
+        var canvas = document.getElementById("space-canvas");
+        var ctx = canvas.getContext("2d");
+        var stars = [];
+        var shootingStars = [];
+        var w, h;
+
+        function resize() {
+          w = canvas.width = window.innerWidth;
+          h = canvas.height = window.innerHeight;
+        }
+        window.addEventListener("resize", resize);
+        resize();
+
+        var STAR_COUNT = Math.min(220, Math.floor((w * h) / 9000));
+        for (var i = 0; i < STAR_COUNT; i++) {
+          stars.push({
+            x: Math.random() * w,
+            y: Math.random() * h,
+            r: Math.random() * 1.4 + 0.3,
+            baseAlpha: Math.random() * 0.6 + 0.3,
+            twinkleSpeed: Math.random() * 0.02 + 0.005,
+            phase: Math.random() * Math.PI * 2,
+            driftX: (Math.random() - 0.5) * 0.02,
+            driftY: Math.random() * 0.03 + 0.01,
+          });
+        }
+
+        function maybeSpawnShootingStar() {
+          if (Math.random() < 0.004 && shootingStars.length < 2) {
+            shootingStars.push({
+              x: Math.random() * w * 0.6 + w * 0.2,
+              y: Math.random() * h * 0.3,
+              len: Math.random() * 80 + 60,
+              speed: Math.random() * 6 + 8,
+              angle: Math.PI / 4 + (Math.random() - 0.5) * 0.3,
+              life: 0,
+              maxLife: 40,
+            });
+          }
+        }
+
+        function draw() {
+          ctx.clearRect(0, 0, w, h);
+
+          for (var i = 0; i < stars.length; i++) {
+            var s = stars[i];
+            s.phase += s.twinkleSpeed;
+            var alpha = s.baseAlpha + Math.sin(s.phase) * 0.3;
+            alpha = Math.max(0, Math.min(1, alpha));
+            s.x += s.driftX;
+            s.y += s.driftY;
+            if (s.y > h) {
+              s.y = -2;
+              s.x = Math.random() * w;
+            }
+            if (s.x > w) s.x = 0;
+            if (s.x < 0) s.x = w;
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+            ctx.fillStyle = "rgba(255,255,255," + alpha + ")";
+            ctx.fill();
+          }
+
+          maybeSpawnShootingStar();
+          for (var j = shootingStars.length - 1; j >= 0; j--) {
+            var sh = shootingStars[j];
+            sh.life++;
+            var progress = sh.life / sh.maxLife;
+            var x2 = sh.x + Math.cos(sh.angle) * sh.speed * sh.life;
+            var y2 = sh.y + Math.sin(sh.angle) * sh.speed * sh.life;
+            var tailX = x2 - Math.cos(sh.angle) * sh.len;
+            var tailY = y2 - Math.sin(sh.angle) * sh.len;
+            var grad = ctx.createLinearGradient(tailX, tailY, x2, y2);
+            grad.addColorStop(0, "rgba(255,255,255,0)");
+            grad.addColorStop(1, "rgba(255,255,255," + (1 - progress) + ")");
+            ctx.strokeStyle = grad;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(tailX, tailY);
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+            if (sh.life > sh.maxLife) shootingStars.splice(j, 1);
+          }
+
+          requestAnimationFrame(draw);
+        }
+        draw();
+      })();
+    </script>
   </body>
 </html>
