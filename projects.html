@@ -191,6 +191,75 @@
         .projects-section h1 {
           font-size: 2em;
         }
+        .project-card .card-image {
+          padding: 16px 16px 0;
+        }
+        .project-card .card-content {
+          padding-top: 10px;
+        }
+      }
+      .project-card .card-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: stretch;
+        gap: 24px;
+      }
+      .project-card .card-row .card-content,
+      .project-card .card-row .card-image {
+        flex: 1 1 320px;
+      }
+      .project-card .card-row .card-content {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+      .project-card .card-row .card-image {
+        padding: 0;
+      }
+      .project-card .card-row .card-image a {
+        display: block;
+        height: 100%;
+      }
+      .project-card .card-row .card-image img {
+        width: 100%;
+        height: 100%;
+        max-width: 100%;
+        max-height: none;
+        object-fit: cover;
+      }
+      @media (max-width: 767px) {
+        .project-card .card-row {
+          flex-direction: column-reverse;
+          gap: 0;
+        }
+        .project-card .card-row .card-content,
+        .project-card .card-row .card-image {
+          flex: 1 1 auto;
+        }
+        .project-card .card-row .card-content {
+          justify-content: flex-start;
+          padding-top: 12px;
+        }
+      }
+      .project-card .multi-image-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+        padding: 24px;
+        box-sizing: border-box;
+      }
+      .project-card .multi-image-grid img {
+        display: block;
+        width: 100%;
+        aspect-ratio: 1 / 1;
+        object-fit: cover;
+        border-radius: 4px;
+      }
+      @media (max-width: 767px) {
+        .project-card .multi-image-grid {
+          gap: 8px;
+          padding: 16px 16px 0;
+        }
       }
     </style>
   </head>
@@ -358,6 +427,101 @@
               >
                 View GitHub Repo
               </a>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-12">
+          <div class="card project-card">
+            <div class="card-row">
+              <div class="card-content">
+                <h4 class="card-title">Pine Tree Challenge</h4>
+                <p class="category">Entrepreneurship / Hackathon</p>
+                <p>
+                  Competed in the Pine Tree Challenge, an entrepreneurship
+                  pitch competition for innovations in AI hosted by
+                  Northeastern's Startup Club. Our team, Huskies, won the
+                  $1,000 prize.
+                </p>
+              </div>
+              <div class="card-image">
+                <a href="assets/img/pineTree.png">
+                  <img
+                    src="assets/img/pineTree.png"
+                    alt="Team Huskies holding trophies and a $1,000 check for winning the Pine Tree Challenge"
+                  />
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-12">
+          <div class="card project-card">
+            <div class="card-row">
+              <div class="card-content">
+                <h4 class="card-title">
+                  Multispectral Segmentation of Blueberry Genotypes
+                </h4>
+                <p class="category">Precision Agriculture</p>
+                <p>
+                  Processed and annotated multispectral imagery of blueberry
+                  fields acquired using MicaSense sensors, and evaluated SAM,
+                  U-Net, YOLO11, and PSFormer for multispectral segmentation
+                  and perception performance.
+                </p>
+              </div>
+              <div class="card-image">
+                <a href="assets/img/blueberry.jpg">
+                  <img
+                    src="assets/img/blueberry.jpg"
+                    alt="Seaqueue presenting a research poster on multispectral image segmentation of blueberry genotypes"
+                  />
+                </a>
+              </div>
+            </div>
+            <div class="card-footer">
+              <a
+                class="btn btn-success btn-sm"
+                href="https://github.com/Sea-queue/multispectral-image-segmentation-of-blueberry-genotypes"
+                target="_blank"
+              >
+                View GitHub Repo
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-12">
+          <div class="card project-card">
+            <div class="card-content">
+              <h4 class="card-title">I fix and make things</h4>
+            </div>
+            <div class="multi-image-grid">
+              <img
+                src="assets/img/tool1.JPG"
+                alt="Hand and power tools organized and laid out from a toolbox"
+              />
+              <img
+                src="assets/img/wall1.JPG"
+                alt="Hole cut into a drywall wall before patching"
+              />
+              <img
+                src="assets/img/wall2.JPG"
+                alt="Wall patched and repainted after the repair"
+              />
+              <img
+                src="assets/img/shell1.JPG"
+                alt="Hand-drawn design sketch for a custom shoe rack"
+              />
+              <img
+                src="assets/img/shell2.JPG"
+                alt="Building the shoe rack in the garage"
+              />
+              <img
+                src="assets/img/shell3.JPG"
+                alt="Finished custom-built shoe rack by the front door"
+              />
             </div>
           </div>
         </div>
