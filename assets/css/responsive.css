@@ -1,7 +1,7 @@
 /* Small-screen navigation.
    The vendored material-dashboard theme hides .navbar-collapse with
    !important below 992px and expects an off-canvas sidebar that this
-   site doesn't use. There are only two nav links, so instead of
+   site doesn't use. There are only a few nav links, so instead of
    hiding them behind a menu, keep them visible and stack them. */
 
 /* Tab-styled nav links, both as a horizontal row (desktop) and
@@ -50,11 +50,20 @@
 
   .navbar .navbar-collapse .navbar-nav > li {
     float: none;
-    margin: 3px 0 !important;
+    margin: 6px 0 !important;
     text-align: center;
   }
 
   .navbar .navbar-collapse .navbar-nav > li > a {
     display: block;
+    /* Shrink the tabs' height so three stacked buttons don't tower over
+       the logo/name row on a phone-sized screen, without touching their
+       width. !important is needed to beat each link's own inline
+       font-size: larger, and line-height must be overridden too —
+       Bootstrap's own .navbar-nav>li>a sets line-height: 20px, which
+       keeps the box tall no matter how small the padding gets. */
+    font-size: 16px !important;
+    line-height: 1 !important;
+    padding: 2px 5px !important;
   }
 }
