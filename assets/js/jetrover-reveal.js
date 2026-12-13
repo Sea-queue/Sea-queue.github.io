@@ -34,20 +34,26 @@
   // chunky next to its own shorter links.
   var SCENE_SCALE = compact ? 0.68 : 1;
 
+  // Visual-bulk-only scale for the robot arm (stroke widths, joint/base
+  // radii, gripper) and a size-up for the human operator, so the two
+  // figures read at a believable relative scale — kept separate from
+  // LENGTH_SCALE below, which actually shrinks the arm's reach.
+  var ROBOT_SCALE = 1;
+  var HUMAN_SCALE = 1.2;
+  // Shrinks the arm's own link lengths (and, to match, how far BASE sits
+  // from the card) so the arm is shorter end-to-end, not just thinner.
+  // Applied as a uniform scale of the whole arm's footprint around the
+  // fixed ARM_ANCHOR point (where the gripper must land on the card): both
+  // the link lengths and the base-to-target distance scale by the same
+  // factor, so solveIK's solution (which only depends on the ratio
+  // d/(L1+L2)) is unchanged — the arm just moves bodily closer to the card.
+  var LENGTH_SCALE = 0.72;
+
   // LOGICAL_H has enough headroom below BASE for the tucked/parked pose's
   // elbow, its lowest point, so the full arm is always inside the canvas
   // instead of being cut off by the bottom edge.
   var LOGICAL_W = compact ? 232 : 340,
     LOGICAL_H = compact ? 212 : 310;
-
-  // Link proportions from the real JetRover arm (URDF + the Unity CAD twin
-  // in teleoperation/unity): two 0.13m links, a ~0.053m wrist stub, then a
-  // parallel-jaw gripper.
-  var BASE = compact ? { x: 119, y: 136 } : { x: 175, y: 200 };
-  var L1 = compact ? 65 : 95,
-    L2 = compact ? 65 : 95,
-    L3 = compact ? 19 : 28,
-    L4 = compact ? 26 : 38;
 
   // Colors sampled from an actual photo of the JetRover arm (the "Initial
   // Frame" inset in SINRG/world-models/cosmos-JetRover's safety-architecture
@@ -64,6 +70,29 @@
     CARD_H = CARD_W / PHOTO_RATIO;
   var CARD_X = 25,
     CARD_Y = 44;
+  // The fixed point on the card where the gripper pinches — independent
+  // of the arm's own scale, since the card's size/position never changes.
+  var ARM_ANCHOR_X = CARD_X;
+  var ARM_ANCHOR_Y = CARD_Y + CARD_H / 2 - 8;
+
+  // Link proportions from the real JetRover arm (URDF + the Unity CAD twin
+  // in teleoperation/unity): two 0.13m links, a ~0.053m wrist stub, then a
+  // parallel-jaw gripper. BASE is pulled in toward ARM_ANCHOR by
+  // LENGTH_SCALE so the whole arm shrinks toward the card instead of just
+  // thinning in place.
+  var BASE = compact
+    ? {
+        x: ARM_ANCHOR_X + (119 - ARM_ANCHOR_X) * LENGTH_SCALE,
+        y: ARM_ANCHOR_Y + (136 - ARM_ANCHOR_Y) * LENGTH_SCALE,
+      }
+    : {
+        x: ARM_ANCHOR_X + (175 - ARM_ANCHOR_X) * LENGTH_SCALE,
+        y: ARM_ANCHOR_Y + (200 - ARM_ANCHOR_Y) * LENGTH_SCALE,
+      };
+  var L1 = (compact ? 65 : 95) * LENGTH_SCALE,
+    L2 = (compact ? 65 : 95) * LENGTH_SCALE,
+    L3 = (compact ? 19 : 28) * LENGTH_SCALE,
+    L4 = (compact ? 26 : 38) * LENGTH_SCALE;
 
   // The operator: a small cartoon figure wearing an XR headset and
   // controlling the arm with a bare-hand pinch gesture (the real rig is a
@@ -71,11 +100,23 @@
   // Purely decorative, not kinematically linked to the robot beyond a
   // shared "reach" progress and the wrist's flourish/spin angles.
   var OP_HEAD = compact
-    ? { x: 204, y: 79, r: 10 }
-    : { x: 300, y: 116, r: 15 };
+    ? { x: 204, y: 79, r: 10 * HUMAN_SCALE }
+    : { x: 300, y: 116, r: 15 * HUMAN_SCALE };
   var OP_TORSO = compact
-    ? { x: 201, y: 118, w: 31, h: 42, r: 7 }
-    : { x: 296, y: 173, w: 46, h: 62, r: 11 };
+    ? {
+        x: 201,
+        y: 118,
+        w: 31 * HUMAN_SCALE,
+        h: 42 * HUMAN_SCALE,
+        r: 7 * HUMAN_SCALE,
+      }
+    : {
+        x: 296,
+        y: 173,
+        w: 46 * HUMAN_SCALE,
+        h: 62 * HUMAN_SCALE,
+        r: 11 * HUMAN_SCALE,
+      };
   // The shoulder sits right at the torso's own side (its left edge), so
   // the arm hangs down along the outside of the body like a real arm,
   // instead of floating in front of or inside the torso shape.
@@ -88,8 +129,8 @@
   // a modest amount toward the person's own right once active — the same
   // single-angle lerp-driven swing the robot's own joints use, just one
   // segment instead of three.
-  var OP_UPPER_LEN = compact ? 14 : 20;
-  var OP_FORE_LEN = compact ? 15 : 22;
+  var OP_UPPER_LEN = (compact ? 14 : 20) * HUMAN_SCALE;
+  var OP_FORE_LEN = (compact ? 15 : 22) * HUMAN_SCALE;
   var OP_UPPER_DIR = Math.PI / 2;
   var OP_FORE_REST = Math.PI / 2;
   var OP_FORE_ACTIVE = (-20 * Math.PI) / 180;
@@ -133,9 +174,8 @@
   // from below with the forearm pointing straight up ("facing up"). The
   // card itself still flips in place (drawCard, around its own fixed
   // CARD_X/CARD_Y), while the gripper spins in sync at this fixed point.
-  var CARD_BOTTOM_INSET = 8;
-  var GRIP_X = CARD_X;
-  var GRIP_Y = CARD_Y + CARD_H / 2 - CARD_BOTTOM_INSET;
+  var GRIP_X = ARM_ANCHOR_X;
+  var GRIP_Y = ARM_ANCHOR_Y;
   var FINAL_DIR = -Math.PI / 2;
   var ik = solveIK(
     GRIP_X - (L3 + L4) * Math.cos(FINAL_DIR),
@@ -379,31 +419,158 @@
     ctx.stroke();
   }
 
-  // A joint block: a green pivot bracket with a small black bolt-pattern
-  // servo face, like the real arm's own elbow/wrist/base pivots.
-  function drawJoint(p, radius) {
+  // A link drawn as the real arm's own flat bracket: two parallel green
+  // plates running either side of the centerline between two joints, each
+  // with a couple of bolt dots, instead of one thick rounded line — the
+  // real JetRover's links are U-channel sheet-metal brackets. A zigzag
+  // truss brace ties the two rails together along the link's length
+  // (like real scaffolding), so the link reads as one connected structure
+  // instead of two fully hollow floating rails, without fully filling
+  // the gap.
+  function drawPlateLink(a, b, plateW, color) {
+    var dx = b.x - a.x,
+      dy = b.y - a.y;
+    var len = Math.hypot(dx, dy) || 1;
+    var ux = dx / len,
+      uy = dy / len;
+    var px = -uy,
+      py = ux;
+    var gap = plateW * 1.05;
+    var thick = plateW * 0.4;
+    var inset = plateW * 0.35;
+    var webHalf = gap / 2;
+    var segments = Math.max(3, Math.round(len / (plateW * 1.1)));
+    var tStart = inset / len,
+      tEnd = 1 - inset / len;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = thick * 0.38;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.beginPath();
+    for (var i = 0; i <= segments; i++) {
+      var t = tStart + (i / segments) * (tEnd - tStart);
+      var cx = a.x + dx * t,
+        cy = a.y + dy * t;
+      var side = i % 2 === 0 ? 1 : -1;
+      var zx = cx + px * webHalf * side,
+        zy = cy + py * webHalf * side;
+      if (i === 0) ctx.moveTo(zx, zy);
+      else ctx.lineTo(zx, zy);
+    }
+    ctx.stroke();
+
+    // Each rail's ends flare out from the joint's own center point to the
+    // rail's full offset over a short taper, like a pipe curving into a
+    // fitting, instead of a straight run cut off flat right at the joint
+    // — the part nearest the joint is covered by the joint's own graphic
+    // (drawn afterward), so only the smoothly-widening tail shows.
+    var taper = Math.min(len * 0.3, plateW * 1.3);
+    [-1, 1].forEach(function (side) {
+      var offx = px * (gap / 2 + thick / 2) * side,
+        offy = py * (gap / 2 + thick / 2) * side;
+      var aFullX = a.x + ux * taper + offx,
+        aFullY = a.y + uy * taper + offy;
+      var bFullX = b.x - ux * taper + offx,
+        bFullY = b.y - uy * taper + offy;
+      var aCtrlX = a.x + ux * taper * 0.55 + offx,
+        aCtrlY = a.y + uy * taper * 0.55 + offy;
+      var bCtrlX = b.x - ux * taper * 0.55 + offx,
+        bCtrlY = b.y - uy * taper * 0.55 + offy;
+      ctx.strokeStyle = color;
+      ctx.lineWidth = thick;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.beginPath();
+      ctx.moveTo(a.x, a.y);
+      ctx.quadraticCurveTo(aCtrlX, aCtrlY, aFullX, aFullY);
+      ctx.lineTo(bFullX, bFullY);
+      ctx.quadraticCurveTo(bCtrlX, bCtrlY, b.x, b.y);
+      ctx.stroke();
+      ctx.fillStyle = ALUMINIUM;
+      [0.15, 0.85].forEach(function (t) {
+        var dxp = bFullX - aFullX,
+          dyp = bFullY - aFullY;
+        ctx.beginPath();
+        ctx.arc(
+          aFullX + dxp * t,
+          aFullY + dyp * t,
+          thick * 0.17,
+          0,
+          Math.PI * 2
+        );
+        ctx.fill();
+      });
+    });
+  }
+
+  // The elbow joint: per the real arm's own elbow, a green bolted flange
+  // (not a black servo disc) bridges both adjacent plate links, with the
+  // motor's black housing mostly hidden behind it, peeking out just on
+  // the shoulder side. Round and green rather than a rotated black box
+  // because the elbow has two adjacent links meeting at a bend — a box
+  // oriented to only one of them left the other's plates poking past it,
+  // and a green disc has no "wrong" orientation, so it always covers
+  // both cleanly, with any residual seam hidden by the matching color.
+  function drawRoundJoint(p, dirIn, plateW) {
+    var R = plateW * 0.85;
+
+    ctx.save();
+    ctx.translate(
+      p.x - Math.cos(dirIn) * R * 0.3,
+      p.y - Math.sin(dirIn) * R * 0.3
+    );
+    ctx.rotate(dirIn);
+    var bw = plateW * 0.5,
+      bh = plateW * 1;
+    ctx.fillStyle = SERVO_BLACK;
+    roundedRectPath(-bw / 2, -bh / 2, bw, bh, Math.min(bw, bh) * 0.2);
+    ctx.fill();
+    ctx.fillStyle = "#d8dadd";
+    roundedRectPath(-bw * 0.32, -bh * 0.15, bw * 0.6, bh * 0.22, 1);
+    ctx.fill();
+    ctx.restore();
+
     ctx.fillStyle = ARM_GREEN;
     ctx.beginPath();
-    ctx.arc(p.x, p.y, radius, 0, Math.PI * 2);
+    ctx.arc(p.x, p.y, R, 0, Math.PI * 2);
     ctx.fill();
-    var faceR = radius * 0.55;
-    ctx.fillStyle = SERVO_BLACK;
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, faceR, 0, Math.PI * 2);
-    ctx.fill();
-    for (var i = 0; i < 6; i++) {
-      var a = (i / 6) * Math.PI * 2;
-      ctx.fillStyle = ALUMINIUM;
+    var boltR = R * 0.55,
+      boltCount = 7;
+    ctx.fillStyle = "#17351b";
+    for (var i = 0; i < boltCount; i++) {
+      var a = (i / boltCount) * Math.PI * 2;
       ctx.beginPath();
       ctx.arc(
-        p.x + Math.cos(a) * faceR * 0.55,
-        p.y + Math.sin(a) * faceR * 0.55,
-        faceR * 0.14,
+        p.x + Math.cos(a) * boltR,
+        p.y + Math.sin(a) * boltR,
+        R * 0.09,
         0,
         Math.PI * 2
       );
       ctx.fill();
     }
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, R * 0.14, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // The wrist joint: a dark rounded box oriented along the arm at that
+  // point, with a small lighter label-sticker accent — like the real
+  // arm's own motor blocks, square rather than a round pivot disc. Only
+  // one plate link is adjacent here, so a single oriented box (unlike at
+  // the elbow) always fits cleanly.
+  function drawServoJoint(p, dir, w, h) {
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.rotate(dir);
+    var r = Math.min(w, h) * 0.22;
+    ctx.fillStyle = SERVO_BLACK;
+    roundedRectPath(-w / 2, -h / 2, w, h, r);
+    ctx.fill();
+    ctx.fillStyle = "#3d4046";
+    roundedRectPath(-w * 0.32, -h * 0.3, w * 0.5, h * 0.22, r * 0.4);
+    ctx.fill();
+    ctx.restore();
   }
 
   // A loose black cable, looping alongside a link the way the real arm's
@@ -426,32 +593,76 @@
     ctx.stroke();
   }
 
+  // The real gripper (per reference photos of the actual end effector) is
+  // an all-black geared housing driving two bent-paddle fingers — not
+  // bare aluminium rods fanning from a single pivot. Each finger bows
+  // outward at a knuckle partway down, with a pivot-bolt accent there,
+  // the way the real linkage's own second bar does. The base (mounting
+  // root) stays nearly fixed while the tip is what visibly opens and
+  // closes with grip, matching how a real parallel-jaw gripper works —
+  // the fixed mount, the moving grasp point.
   function drawGripper(j, grip, spin) {
     var perp = j.dir3 + Math.PI / 2 - (spin || 0);
-    var spread = 7 + grip * 16;
+    var baseSpread = 3 * ROBOT_SCALE;
+    var tipSpread = (5 + grip * 15) * ROBOT_SCALE;
+    var gearR = 6.5 * ROBOT_SCALE;
+
+    // Round black gear-head housing at the wrist tip, with a ring of bolt
+    // dots standing in for the real gripper's servo/gear disc.
+    ctx.fillStyle = SERVO_BLACK;
+    ctx.beginPath();
+    ctx.arc(j.wristTip.x, j.wristTip.y, gearR, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#38393d";
+    for (var i = 0; i < 8; i++) {
+      var a = (i / 8) * Math.PI * 2;
+      ctx.beginPath();
+      ctx.arc(
+        j.wristTip.x + Math.cos(a) * gearR * 0.65,
+        j.wristTip.y + Math.sin(a) * gearR * 0.65,
+        gearR * 0.14,
+        0,
+        Math.PI * 2
+      );
+      ctx.fill();
+    }
+
     [-1, 1].forEach(function (side) {
-      var bx = j.wristTip.x + Math.cos(perp) * spread * side;
-      var by = j.wristTip.y + Math.sin(perp) * spread * side;
-      var fx = j.fingertip.x + Math.cos(perp) * spread * side * 0.25;
-      var fy = j.fingertip.y + Math.sin(perp) * spread * side * 0.25;
-      ctx.strokeStyle = ALUMINIUM;
-      ctx.lineWidth = 6;
+      var bx = j.wristTip.x + Math.cos(perp) * baseSpread * side;
+      var by = j.wristTip.y + Math.sin(perp) * baseSpread * side;
+      var fx = j.fingertip.x + Math.cos(perp) * tipSpread * side;
+      var fy = j.fingertip.y + Math.sin(perp) * tipSpread * side;
+      var mx = (bx + fx) / 2 + Math.cos(perp) * 2.6 * ROBOT_SCALE * side;
+      var my = (by + fy) / 2 + Math.sin(perp) * 2.6 * ROBOT_SCALE * side;
+
+      ctx.strokeStyle = SERVO_BLACK;
+      ctx.lineWidth = 6 * ROBOT_SCALE;
       ctx.lineCap = "round";
+      ctx.lineJoin = "round";
       ctx.beginPath();
       ctx.moveTo(bx, by);
+      ctx.lineTo(mx, my);
       ctx.lineTo(fx, fy);
       ctx.stroke();
+
+      // Pivot-bolt accent at the knuckle.
+      ctx.fillStyle = ALUMINIUM;
+      ctx.beginPath();
+      ctx.arc(mx, my, 1.6 * ROBOT_SCALE, 0, Math.PI * 2);
+      ctx.fill();
+
       // A small rubber pad at the very tip, as on the real gripper fingers.
       ctx.fillStyle = "#0a0a0a";
       ctx.beginPath();
-      ctx.arc(fx, fy, 2.4, 0, Math.PI * 2);
+      ctx.arc(fx, fy, 2.4 * ROBOT_SCALE, 0, Math.PI * 2);
       ctx.fill();
+
       // A marker on one finger only, so the gripper's spin is actually
       // perceivable on an otherwise symmetric pincer.
       if (side === 1) {
         ctx.fillStyle = "#49e0ff";
         ctx.beginPath();
-        ctx.arc((bx + fx) / 2, (by + fy) / 2, 1.6, 0, Math.PI * 2);
+        ctx.arc(mx, my, 1.6 * ROBOT_SCALE, 0, Math.PI * 2);
         ctx.fill();
       }
     });
@@ -464,7 +675,7 @@
     ctx.globalAlpha = 0.35 + 0.45 * breathe;
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.arc(j.wristTip.x, j.wristTip.y, 7, 0, Math.PI * 2);
+    ctx.arc(j.wristTip.x, j.wristTip.y, 7 * ROBOT_SCALE, 0, Math.PI * 2);
     ctx.stroke();
     ctx.globalAlpha = 1;
   }
@@ -484,14 +695,37 @@
       y: elbow.y + Math.sin(foreDir) * OP_FORE_LEN,
     };
 
-    // Torso.
-    ctx.fillStyle = "#3b6ea5";
+    // Torso: a navy quarter-zip pullover, the operator's actual sweater.
+    ctx.fillStyle = "#223a56";
     roundedRectPath(
       OP_TORSO.x - OP_TORSO.w / 2,
       OP_TORSO.y - OP_TORSO.h / 2,
       OP_TORSO.w,
       OP_TORSO.h,
       OP_TORSO.r
+    );
+    ctx.fill();
+    // The quarter-zip collar and zipper pull running down the chest.
+    var zipTop = OP_TORSO.y - OP_TORSO.h / 2 + OP_TORSO.r * 0.3;
+    var zipLen = OP_TORSO.h * 0.32;
+    ctx.strokeStyle = "#162640";
+    ctx.lineWidth = Math.max(1, 1.4 * HUMAN_SCALE);
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(OP_TORSO.x, zipTop);
+    ctx.lineTo(OP_TORSO.x, zipTop + zipLen);
+    ctx.stroke();
+    ctx.fillStyle = "#9aa4b2";
+    ctx.beginPath();
+    ctx.arc(OP_TORSO.x, zipTop + zipLen, 1.1 * HUMAN_SCALE, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#1a2d47";
+    roundedRectPath(
+      OP_TORSO.x - OP_TORSO.w * 0.22,
+      OP_TORSO.y - OP_TORSO.h / 2 - 1,
+      OP_TORSO.w * 0.44,
+      OP_TORSO.r * 1.1,
+      OP_TORSO.r * 0.5
     );
     ctx.fill();
 
@@ -505,26 +739,25 @@
     ctx.strokeStyle = "#e8b58c";
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
-    ctx.lineWidth = 10 * SCENE_SCALE;
+    ctx.lineWidth = 10 * SCENE_SCALE * HUMAN_SCALE;
     ctx.beginPath();
     ctx.moveTo(OP_SHOULDER.x, OP_SHOULDER.y);
     ctx.lineTo(elbow.x, elbow.y);
     ctx.lineTo(hand.x, hand.y);
     ctx.stroke();
 
-    // Hand: no palm blob — just a short back-of-hand "stick" (the same
-    // role as the gripper's own black wrist-to-fingertip link) and five
-    // fingers fanned off it. The stick itself never moves; exactly like
-    // the gripper, only the fingers' spread direction turns around it —
-    // a real twist around the forearm's own axis, not a swing — and only
-    // half as far as the gripper's own half-turn.
+    // Hand: a short back-of-hand "stick" (the same role as the gripper's
+    // own black wrist-to-fingertip link), then a closed fist — knuckles
+    // facing forward — with the row of four knuckles showing and the
+    // thumb tucked underneath, rather than a fanned-open hand.
     ctx.save();
     ctx.translate(hand.x, hand.y);
     ctx.rotate(foreDir);
-    var handAxisLen = 8 * SCENE_SCALE;
+    var hs = SCENE_SCALE * HUMAN_SCALE;
+    var handAxisLen = 5 * hs;
     ctx.strokeStyle = "#e8b58c";
     ctx.lineCap = "round";
-    ctx.lineWidth = 6 * SCENE_SCALE;
+    ctx.lineWidth = 6 * hs;
     ctx.beginPath();
     ctx.moveTo(0, 0);
     ctx.lineTo(handAxisLen, 0);
@@ -533,24 +766,54 @@
     var handPerp = Math.PI / 2 - (spin || 0) * 0.5;
     var hcos = Math.cos(handPerp),
       hsin = Math.sin(handPerp);
-    var FINGERS = [
-      { forward: 7, spread: -7 }, // thumb
-      { forward: 10, spread: -3.4 }, // index
-      { forward: 11, spread: 0 }, // middle
-      { forward: 10, spread: 3.4 }, // ring
-      { forward: 7.7, spread: 6.6 }, // pinky
-    ];
-    ctx.strokeStyle = "#e8b58c";
-    ctx.lineCap = "round";
-    ctx.lineWidth = 3.4 * SCENE_SCALE;
-    FINGERS.forEach(function (f) {
-      var fx = f.forward * SCENE_SCALE + hcos * f.spread * SCENE_SCALE;
-      var fy = hsin * f.spread * SCENE_SCALE;
+    function handPt(forward, spread) {
+      return { x: (forward + hcos * spread) * hs, y: hsin * spread * hs };
+    }
+
+    var fistA = handPt(1, -6),
+      fistB = handPt(7, -5.5),
+      fistC = handPt(7.5, 5.5),
+      fistD = handPt(1, 6);
+    ctx.fillStyle = "#e8b58c";
+    ctx.beginPath();
+    ctx.moveTo(fistA.x, fistA.y);
+    ctx.lineTo(fistB.x, fistB.y);
+    ctx.lineTo(fistC.x, fistC.y);
+    ctx.lineTo(fistD.x, fistD.y);
+    ctx.closePath();
+    ctx.fill();
+
+    // Four knuckle bumps along the forward-facing edge.
+    ctx.fillStyle = "#e8b58c";
+    [-4.5, -1.5, 1.5, 4.5].forEach(function (s) {
+      var k = handPt(7.7, s);
       ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.lineTo(fx, fy);
+      ctx.arc(k.x, k.y, 2.6 * hs, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    // Creases between the knuckles.
+    ctx.strokeStyle = "#cf9a6e";
+    ctx.lineWidth = 1 * hs;
+    [-3, 0, 3].forEach(function (s) {
+      var ca = handPt(3, s),
+        cb = handPt(7.6, s);
+      ctx.beginPath();
+      ctx.moveTo(ca.x, ca.y);
+      ctx.lineTo(cb.x, cb.y);
       ctx.stroke();
     });
+
+    // Thumb: a short tucked hint along the underside, mostly hidden.
+    var thumbA = handPt(1, 5),
+      thumbB = handPt(5, 6.5);
+    ctx.strokeStyle = "#e8b58c";
+    ctx.lineCap = "round";
+    ctx.lineWidth = 3 * hs;
+    ctx.beginPath();
+    ctx.moveTo(thumbA.x, thumbA.y);
+    ctx.lineTo(thumbB.x, thumbB.y);
+    ctx.stroke();
     ctx.restore();
 
     // Head.
@@ -563,25 +826,34 @@
     ctx.arc(OP_HEAD.x, OP_HEAD.y - 4, OP_HEAD.r - 1, Math.PI, 0);
     ctx.fill();
 
-    // A Galaxy XR-style headset: one wide visor across the eye line (not
-    // slim glasses), with a front light strip, a camera dot, and a strap
-    // hinted over the top of the head.
+    // A Galaxy XR-style headset: a light silver body band across the eye
+    // line with a darker lens cutout beneath it (not slim glasses), and a
+    // strap hinted over the top of the head.
     var visorY = OP_HEAD.y + 1;
     var visorHalfW = OP_HEAD.r + 2;
-    ctx.strokeStyle = "#1a1f26";
+    ctx.strokeStyle = "#2a2e33";
     ctx.lineWidth = 4;
     ctx.beginPath();
     ctx.arc(OP_HEAD.x, OP_HEAD.y, OP_HEAD.r + 1, Math.PI * 1.15, Math.PI * 1.85);
     ctx.stroke();
-    ctx.fillStyle = "#1a1f26";
+    ctx.fillStyle = "#cdd1d6";
     roundedRectPath(OP_HEAD.x - visorHalfW, visorY - 6, visorHalfW * 2, 13, 6);
     ctx.fill();
-    ctx.fillStyle = "rgba(73,224,255,0.65)";
-    roundedRectPath(OP_HEAD.x - visorHalfW + 3, visorY - 2, visorHalfW * 2 - 6, 2.5, 1.2);
+    ctx.fillStyle = "#17191c";
+    roundedRectPath(
+      OP_HEAD.x - visorHalfW + 2.5,
+      visorY - 3,
+      visorHalfW * 2 - 5,
+      8,
+      4
+    );
+    ctx.fill();
+    ctx.fillStyle = "rgba(255,255,255,0.35)";
+    roundedRectPath(OP_HEAD.x - visorHalfW + 4, visorY - 5, visorHalfW * 2 - 8, 1.6, 0.8);
     ctx.fill();
     ctx.fillStyle = "#0a0d11";
     ctx.beginPath();
-    ctx.arc(OP_HEAD.x + visorHalfW - 3, visorY + 1, 2, 0, Math.PI * 2);
+    ctx.arc(OP_HEAD.x + visorHalfW - 3, visorY + 1, 1.6, 0, Math.PI * 2);
     ctx.fill();
 
     return hand;
@@ -601,25 +873,33 @@
     // the real arm's own base.
     ctx.fillStyle = ARM_GREEN;
     ctx.beginPath();
-    ctx.arc(BASE.x, BASE.y, 13 * SCENE_SCALE, 0, Math.PI * 2);
+    ctx.arc(BASE.x, BASE.y, 13 * SCENE_SCALE * ROBOT_SCALE, 0, Math.PI * 2);
     ctx.fill();
     ctx.strokeStyle = ALUMINIUM;
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.arc(BASE.x, BASE.y, 9 * SCENE_SCALE, 0, Math.PI * 2);
+    ctx.arc(BASE.x, BASE.y, 9 * SCENE_SCALE * ROBOT_SCALE, 0, Math.PI * 2);
     ctx.stroke();
     ctx.fillStyle = SERVO_BLACK;
     ctx.beginPath();
-    ctx.arc(BASE.x, BASE.y, 4 * SCENE_SCALE, 0, Math.PI * 2);
+    ctx.arc(BASE.x, BASE.y, 4 * SCENE_SCALE * ROBOT_SCALE, 0, Math.PI * 2);
     ctx.fill();
+
+    var dir1 = Math.atan2(j.elbow.y - j.shoulder.y, j.elbow.x - j.shoulder.x);
+    var dir2 = Math.atan2(j.wrist.y - j.elbow.y, j.wrist.x - j.elbow.x);
 
     drawCable(j.shoulder, j.elbow);
     drawCable(j.elbow, j.wrist);
-    drawLink(j.shoulder, j.elbow, 15 * SCENE_SCALE, ARM_GREEN);
-    drawJoint(j.elbow, 10 * SCENE_SCALE);
-    drawLink(j.elbow, j.wrist, 13 * SCENE_SCALE, ARM_GREEN);
-    drawJoint(j.wrist, 9 * SCENE_SCALE);
-    drawLink(j.wrist, j.wristTip, 9 * SCENE_SCALE, SERVO_BLACK);
+    drawPlateLink(j.shoulder, j.elbow, 15 * SCENE_SCALE * ROBOT_SCALE, ARM_GREEN);
+    drawRoundJoint(j.elbow, dir1, 15 * SCENE_SCALE * ROBOT_SCALE);
+    drawPlateLink(j.elbow, j.wrist, 13 * SCENE_SCALE * ROBOT_SCALE, ARM_GREEN);
+    drawServoJoint(
+      j.wrist,
+      dir2,
+      13 * SCENE_SCALE * ROBOT_SCALE,
+      16 * SCENE_SCALE * ROBOT_SCALE
+    );
+    drawLink(j.wrist, j.wristTip, 9 * SCENE_SCALE * ROBOT_SCALE, SERVO_BLACK);
     drawWristLed(j, breathe);
 
     drawCard(pose.card, pose.settle || 0, pose.cardRadius);
