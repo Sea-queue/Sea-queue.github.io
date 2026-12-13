@@ -117,12 +117,13 @@
         h: 62 * HUMAN_SCALE,
         r: 11 * HUMAN_SCALE,
       };
-  // The shoulder sits right at the torso's own side (its left edge), so
-  // the arm hangs down along the outside of the body like a real arm,
-  // instead of floating in front of or inside the torso shape.
+  // The shoulder sits a little inside the torso's own side (its left
+  // edge), below the sharp curve of its rounded top-left corner, so the
+  // arm's round line-cap overlaps the body outline there and the two
+  // read as one connected limb instead of a stick floating beside it.
   var OP_SHOULDER = compact
-    ? { x: OP_TORSO.x - OP_TORSO.w / 2 - 3, y: OP_TORSO.y - OP_TORSO.h / 2 + 3 }
-    : { x: OP_TORSO.x - OP_TORSO.w / 2 - 3, y: OP_TORSO.y - OP_TORSO.h / 2 + 6 };
+    ? { x: OP_TORSO.x - OP_TORSO.w / 2 + 2, y: OP_TORSO.y - OP_TORSO.h / 2 + 6 }
+    : { x: OP_TORSO.x - OP_TORSO.w / 2 + 2, y: OP_TORSO.y - OP_TORSO.h / 2 + 10 };
   // The upper arm hangs straight down at a fixed angle by the operator's
   // side the whole time (elbow always down, by the torso). Only the
   // forearm moves, and only gently — hanging straight down at rest, bent
@@ -573,15 +574,21 @@
     ctx.restore();
   }
 
-  // A loose black cable, looping alongside a link the way the real arm's
-  // cables run outside the plates between joints.
-  function drawCable(a, b) {
+  // A loose black cable, looping through the open web between the link's
+  // own two truss rails (drawn afterward by drawPlateLink) rather than
+  // beside them, so it reads as routed inside the real arm's own bracket
+  // instead of a line laid overtop. Its bow is kept well inside the
+  // rails' own inner edge (a function of plateW, the same width passed
+  // to drawPlateLink for this link) so the solid rails never cover it;
+  // only the thin zigzag truss brace crosses it here and there, letting
+  // it show a little between the scaffolding instead of being hidden.
+  function drawCable(a, b, plateW) {
     var mx = (a.x + b.x) / 2,
       my = (a.y + b.y) / 2;
     var dx = b.x - a.x,
       dy = b.y - a.y;
     var len = Math.hypot(dx, dy) || 1;
-    var bow = Math.min(len * 0.35, 20);
+    var bow = Math.min(len * 0.3, plateW * 0.8);
     var cx = mx + (-dy / len) * bow;
     var cy = my + (dx / len) * bow;
     ctx.strokeStyle = "#202327";
@@ -888,8 +895,8 @@
     var dir1 = Math.atan2(j.elbow.y - j.shoulder.y, j.elbow.x - j.shoulder.x);
     var dir2 = Math.atan2(j.wrist.y - j.elbow.y, j.wrist.x - j.elbow.x);
 
-    drawCable(j.shoulder, j.elbow);
-    drawCable(j.elbow, j.wrist);
+    drawCable(j.shoulder, j.elbow, 15 * SCENE_SCALE * ROBOT_SCALE);
+    drawCable(j.elbow, j.wrist, 13 * SCENE_SCALE * ROBOT_SCALE);
     drawPlateLink(j.shoulder, j.elbow, 15 * SCENE_SCALE * ROBOT_SCALE, ARM_GREEN);
     drawRoundJoint(j.elbow, dir1, 15 * SCENE_SCALE * ROBOT_SCALE);
     drawPlateLink(j.elbow, j.wrist, 13 * SCENE_SCALE * ROBOT_SCALE, ARM_GREEN);
